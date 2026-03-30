@@ -1,0 +1,42 @@
+# docker-compose.yml — Runs Prometheus + Grafana with a single command.
+#
+# Usage:
+#   cd infra
+#   docker compose up -d
+#
+# Prometheus → http://localhost:9090
+# Grafana    → http://localhost:3000  (admin / admin123)
+
+version: "3.8"
+
+services:
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    extra_hosts:
+      # Allows Prometheus inside Docker to reach your Windows machine
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  grafana_data:
+    # Persists Grafana dashboards even if container is restarted

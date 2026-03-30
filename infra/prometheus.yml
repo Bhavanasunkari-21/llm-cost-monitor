@@ -1,0 +1,12 @@
+# prometheus.yml — Tells Prometheus where to scrape metrics from.
+
+global:
+  scrape_interval: 15s      # Pull metrics every 15 seconds
+  evaluation_interval: 15s  # Evaluate alert rules every 15 seconds
+
+scrape_configs:
+  - job_name: "llm-cost-monitor"
+    static_configs:
+      # host.docker.internal = your Windows machine as seen from inside Docker
+      - targets: ["host.docker.internal:8000"]
+    metrics_path: "/"
